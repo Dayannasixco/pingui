@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yeiiii</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    * { font-family: 'Fredoka', sans-serif; }
+
+    .penguin-body { animation: waddle 3s ease-in-out infinite; }
+    @keyframes waddle { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+    .belly-area { cursor: pointer; transition: transform 0.15s; }
+    .belly-area:hover { transform: scale(1.03); }
+    .belly-area:active { transform: scale(0.97); }
+
+    .message-bubble {
+      opacity: 0; transform: translateY(10px) scale(0.8);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+    .message-bubble.show {
+      opacity: 1; transform: translateY(0) scale(1);
+    }
+
+    .heart {
+      position: absolute; opacity: 0; pointer-events: none;
+      animation: floatHeart 1.8s ease-out forwards;
+    }
+    @keyframes floatHeart {
+      0% { opacity: 1; transform: translateY(0) scale(0.5) rotate(0deg); }
+      50% { opacity: 1; transform: translateY(-60px) scale(1) rotate(-15deg); }
+      100% { opacity: 0; transform: translateY(-120px) scale(0.6) rotate(15deg); }
+    }
+
+    .snowflake {
+      position: absolute; opacity: 0.5; pointer-events: none;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 0.6; }
+      100% { transform: translateY(100%) rotate(360deg); opacity: 0; }
+    }
+
+    .blush { animation: blushPulse 2s ease-in-out infinite; }
+    @keyframes blushPulse { 0%,100% { opacity: 0.5; } 50% { opacity: 0.8; } }
+
+    .eye-blink { animation: blink 4s ease-in-out infinite; }
+    @keyframes blink {
+      0%,42%,46%,100% { ry: 10; }
+      44% { ry: 1; }
+    }
+
+    .sparkle { animation: sparkle 1.5s ease-in-out infinite; }
+    @keyframes sparkle { 0%,100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full overflow-auto" style="background: linear-gradient(180deg, #87CEEB 0%, #B0E0F6 40%, #D6F0FF 100%);">
+  <div id="app" class="h-full w-full flex flex-col items-center justify-center relative overflow-hidden"><!-- Snowflakes -->
+   <div id="snow-container" class="absolute inset-0 pointer-events-none"></div><!-- Ground snow -->
+   <div class="absolute bottom-0 w-full">
+    <svg viewbox="0 0 800 120" class="w-full" preserveaspectratio="none"><ellipse cx="400" cy="100" rx="500" ry="80" fill="#EAF6FF" /> <ellipse cx="200" cy="110" rx="180" ry="50" fill="#F0F8FF" /> <ellipse cx="620" cy="108" rx="200" ry="55" fill="#F0F8FF" />
+    </svg>
+   </div><!-- Hearts container -->
+   <div id="hearts-container" class="absolute inset-0 pointer-events-none"></div><!-- Penguin SVG -->
+   <div class="penguin-body relative" style="width: min(70%, 320px);">
+    <svg viewbox="0 0 300 400" xmlns="http://www.w3.org/2000/svg"><!-- Shadow --> <ellipse cx="150" cy="385" rx="90" ry="12" fill="rgba(0,0,0,0.1)" /> <!-- Feet --> <ellipse cx="110" cy="370" rx="28" ry="12" fill="#F4A623" stroke="#D4891A" stroke-width="1.5" transform="rotate(-8 110 370)" /> <ellipse cx="190" cy="370" rx="28" ry="12" fill="#F4A623" stroke="#D4891A" stroke-width="1.5" transform="rotate(8 190 370)" /> <line x1="95" y1="367" x2="82" y2="365" stroke="#D4891A" stroke-width="1.2" stroke-linecap="round" /> <line x1="100" y1="370" x2="85" y2="370" stroke="#D4891A" stroke-width="1.2" stroke-linecap="round" /> <line x1="195" y1="367" x2="212" y2="365" stroke="#D4891A" stroke-width="1.2" stroke-linecap="round" /> <line x1="200" y1="370" x2="215" y2="370" stroke="#D4891A" stroke-width="1.2" stroke-linecap="round" /> <!-- Body (black) --> <ellipse cx="150" cy="250" rx="95" ry="130" fill="#1a1a2e" /> <!-- Body sheen --> <ellipse cx="125" cy="220" rx="30" ry="80" fill="rgba(255,255,255,0.04)" transform="rotate(-10 125 220)" /> <!-- Left wing --> <path d="M55 210 Q30 260 45 320 Q50 330 60 325 Q75 290 70 240 Z" fill="#1a1a2e" stroke="#111" stroke-width="1" /> <path d="M58 220 Q40 260 50 310" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" /> <!-- Right wing --> <path d="M245 210 Q270 260 255 320 Q250 330 240 325 Q225 290 230 240 Z" fill="#1a1a2e" stroke="#111" stroke-width="1" /> <path d="M242 220 Q260 260 250 310" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" /> <!-- White belly (clickable) --> <ellipse class="belly-area" id="belly" cx="150" cy="270" rx="65" ry="95" fill="#F5F5F0" stroke="#E8E8E0" stroke-width="1" onclick="onBellyTap(event)" /> <!-- Belly subtle shading --> <ellipse cx="150" cy="310" rx="50" ry="40" fill="rgba(0,0,0,0.02)" /> <!-- Belly highlight --> <ellipse cx="140" cy="240" rx="25" ry="35" fill="rgba(255,255,255,0.5)" transform="rotate(-5 140 240)" /> <!-- Tap indicator on belly --> <text x="150" y="285" text-anchor="middle" fill="rgba(0,0,0,0.12)" font-size="11" font-family="Fredoka">
+      ¡Tócame! 💕
+     </text> <!-- Head --> <ellipse cx="150" cy="135" rx="72" ry="65" fill="#1a1a2e" /> <!-- Head sheen --> <ellipse cx="130" cy="115" rx="20" ry="30" fill="rgba(255,255,255,0.05)" transform="rotate(-15 130 115)" /> <!-- White face patch --> <ellipse cx="150" cy="145" rx="50" ry="40" fill="#F5F5F0" /> <!-- Face patch gradient --> <ellipse cx="150" cy="155" rx="40" ry="25" fill="rgba(0,0,0,0.015)" /> <!-- Eyes --> <ellipse class="eye-blink" cx="128" cy="130" rx="8" ry="10" fill="#1a1a2e" /> <ellipse class="eye-blink" cx="172" cy="130" rx="8" ry="10" fill="#1a1a2e" /> <!-- Eye shine --> <circle cx="131" cy="126" r="3.5" fill="white" opacity="0.9" /> <circle cx="175" cy="126" r="3.5" fill="white" opacity="0.9" /> <circle cx="126" cy="132" r="1.5" fill="white" opacity="0.5" /> <circle cx="170" cy="132" r="1.5" fill="white" opacity="0.5" /> <!-- Eyebrows (cute little arcs) --> <path d="M118 118 Q128 112 138 118" fill="none" stroke="#1a1a2e" stroke-width="2" stroke-linecap="round" /> <path d="M162 118 Q172 112 182 118" fill="none" stroke="#1a1a2e" stroke-width="2" stroke-linecap="round" /> <!-- Beak --> <path d="M140 148 L150 162 L160 148 Z" fill="#F4A623" stroke="#D4891A" stroke-width="1" stroke-linejoin="round" /> <!-- Beak shine --> <path d="M143 150 L148 156 L153 150" fill="#FBBD4E" opacity="0.5" /> <!-- Blush circles --> <circle class="blush" cx="108" cy="148" r="12" fill="#FF9999" opacity="0.5" /> <circle class="blush" cx="192" cy="148" r="12" fill="#FF9999" opacity="0.5" /> <!-- Head tuft --> <path d="M148 72 Q145 55 140 45" fill="none" stroke="#1a1a2e" stroke-width="3" stroke-linecap="round" /> <path d="M152 72 Q155 50 162 42" fill="none" stroke="#1a1a2e" stroke-width="2.5" stroke-linecap="round" /> <path d="M150 73 Q150 52 150 38" fill="none" stroke="#1a1a2e" stroke-width="2" stroke-linecap="round" /> <!-- Sparkles around penguin --> <g class="sparkle" style="animation-delay: 0s;">
+      <path d="M60 100 L63 93 L66 100 L63 107 Z" fill="#FFE566" opacity="0.7" />
+     </g> <g class="sparkle" style="animation-delay: 0.5s;">
+      <path d="M240 160 L243 153 L246 160 L243 167 Z" fill="#FFE566" opacity="0.7" />
+     </g> <g class="sparkle" style="animation-delay: 1s;">
+      <path d="M80 300 L83 293 L86 300 L83 307 Z" fill="#FFE566" opacity="0.6" />
+     </g>
+    </svg>
+   </div><!-- Message bubble -->
+   <div id="message-bubble" class="message-bubble absolute flex items-center gap-2 px-6 py-3 rounded-full shadow-lg" style="background: white; top: 12%; z-index: 10;"><span style="font-size: 1.4rem;">💕</span> <span id="message-text" class="text-lg font-semibold" style="color: #E8477E;">Te quiero</span> <span style="font-size: 1.4rem;">💕</span>
+   </div>
+  </div>
+  <script>
+    // Config
+    const defaultConfig = {
+      love_message: 'Te quiero',
+      background_color: '#87CEEB',
+      text_color: '#E8477E',
+      font_family: 'Fredoka'
+    };
+
+    // Element SDK init
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        const msg = config.love_message || defaultConfig.love_message;
+        document.getElementById('message-text').textContent = msg;
+        const font = config.font_family || defaultConfig.font_family;
+        document.querySelectorAll('*').forEach(el => {
+          if (el.style) el.style.fontFamily = `${font}, sans-serif`;
+        });
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); document.body.style.background = `linear-gradient(180deg, ${v} 0%, ${lighten(v, 30)} 100%)`; } },
+          { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); document.getElementById('message-text').style.color = v; } }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['love_message', config.love_message || defaultConfig.love_message]
+      ])
+    });
+
+    function lighten(hex, pct) {
+      let r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+      r = Math.min(255, r + Math.round((255-r)*pct/100));
+      g = Math.min(255, g + Math.round((255-g)*pct/100));
+      b = Math.min(255, b + Math.round((255-b)*pct/100));
+      return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
+    }
+
+    // Belly tap
+    let msgTimeout;
+    function onBellyTap(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const bubble = document.getElementById('message-bubble');
+      bubble.classList.remove('show');
+      void bubble.offsetWidth; // Force reflow
+      bubble.classList.add('show');
+      clearTimeout(msgTimeout);
+      msgTimeout = setTimeout(() => bubble.classList.remove('show'), 2500);
+
+      // Spawn hearts from belly position
+      const bellyRect = document.getElementById('belly').getBoundingClientRect();
+      const bellyX = bellyRect.left + bellyRect.width / 2;
+      const bellyY = bellyRect.top + bellyRect.height / 2;
+      
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => spawnHeart(bellyX, bellyY), i * 120);
+      }
+    }
+
+    function spawnHeart(x, y) {
+      const container = document.getElementById('hearts-container');
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = ['❤️','💕','💗','💖','🩷'][Math.floor(Math.random()*5)];
+      heart.style.fontSize = (16 + Math.random()*18) + 'px';
+      heart.style.left = (x - 10 + (Math.random()-0.5)*80) + 'px';
+      heart.style.top = (y - 20) + 'px';
+      container.appendChild(heart);
+      setTimeout(() => heart.remove(), 1800);
+    }
+
+    // Snowflakes
+    function createSnow() {
+      const c = document.getElementById('snow-container');
+      for (let i = 0; i < 20; i++) {
+        const s = document.createElement('div');
+        s.className = 'snowflake';
+        s.textContent = '❄';
+        s.style.left = Math.random()*100 + '%';
+        s.style.fontSize = (6 + Math.random()*10) + 'px';
+        s.style.animationDuration = (6 + Math.random()*8) + 's';
+        s.style.animationDelay = Math.random()*10 + 's';
+        s.style.opacity = 0.2 + Math.random()*0.4;
+        c.appendChild(s);
+      }
+    }
+    createSnow();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e7cc37cb7dfcf39',t:'MTc3NTQzNjI2MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
